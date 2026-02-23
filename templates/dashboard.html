@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — CryptoDash{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Market Overview</h2>
+
+<div class="table-responsive">
+    <table class="table table-dark table-hover align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Coin</th>
+                <th>Symbol</th>
+                <th class="text-end">Price</th>
+                <th class="text-end">24h Change</th>
+                <th class="text-end">Market Cap</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for coin in coins %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>
+                    <span class="me-2">{{ coin.logo_emoji }}</span>
+                    <strong>{{ coin.name }}</strong>
+                </td>
+                <td class="text-secondary">{{ coin.symbol }}</td>
+                <td class="text-end">${{ "{:,.2f}".format(coin.current_price) }}</td>
+                <td class="text-end {% if coin.change_24h >= 0 %}text-success{% else %}text-danger{% endif %}">
+                    {% if coin.change_24h >= 0 %}+{% endif %}{{ "%.2f"|format(coin.change_24h) }}%
+                </td>
+                <td class="text-end">${{ "{:,.0f}".format(coin.market_cap) }}</td>
+                <td class="text-end">
+                    <a href="{{ url_for('coin_detail', coin_id=coin.id) }}" class="btn btn-sm btn-outline-light">
+                        View
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

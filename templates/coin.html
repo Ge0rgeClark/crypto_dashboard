@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}{{ coin.name }} — CryptoDash{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm mb-3">&larr; Back</a>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card bg-dark border-secondary mb-4">
+            <div class="card-body text-center">
+                <div class="display-3">{{ coin.logo_emoji }}</div>
+                <h3 class="mt-2">{{ coin.name }}</h3>
+                <span class="badge bg-secondary fs-6">{{ coin.symbol }}</span>
+                <hr class="border-secondary">
+                <div class="d-flex justify-content-between">
+                    <span class="text-secondary">Price</span>
+                    <strong>${{ "{:,.2f}".format(coin.current_price) }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <span class="text-secondary">24h Change</span>
+                    <strong class="{% if coin.change_24h >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {% if coin.change_24h >= 0 %}+{% endif %}{{ "%.2f"|format(coin.change_24h) }}%
+                    </strong>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <span class="text-secondary">Market Cap</span>
+                    <strong>${{ "{:,.0f}".format(coin.market_cap) }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card bg-dark border-secondary">
+            <div class="card-body">
+                <h5 class="card-title">30-Day Price History</h5>
+                <canvas id="priceChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+    const ctx = document.getElementById('priceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ labels | tojson }},
+            datasets: [{
+                label: '{{ coin.symbol }} Price (USD)',
+                data: {{ prices | tojson }},
+                borderColor: '#0d6efd',
+                backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                fill: true,
+                tension: 0.3,
+                pointRadius: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#6c757d' },
+                    grid: { color: 'rgba(255,255,255,0.05)' }
+                },
+                y: {
+                    ticks: {
+                        color: '#6c757d',
+                        callback: v => '$' + v.toLocaleString()
+                    },
+                    grid: { color: 'rgba(255,255,255,0.05)' }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
